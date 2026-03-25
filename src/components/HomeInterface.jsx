@@ -30,7 +30,7 @@ const HomeInterface = ({ onSelectIssue, onStartVoice }) => {
 
       <div className="landing-content">
         {/* Hero Section */}
-        <section className="hero-section premium-hero">
+        <section className="premium-hero">
           {/* <div className="hero-badge">
             <Sparkles size={14} className="sparkle-icon" />
             <span>HerVoice AI Assistant</span>
@@ -39,7 +39,7 @@ const HomeInterface = ({ onSelectIssue, onStartVoice }) => {
             Healthcare that actually <span className="highlight-gradient">listens to women.</span>
           </h1>
           <p className="hero-subtitle">
-            Experience premium, judgment-free medical guidance backed by advanced conversational AI. Available 24/7.
+            Experience judgment-free medical guidance 24/7.
           </p>
           <div className="hero-cta-group">
             <button 
