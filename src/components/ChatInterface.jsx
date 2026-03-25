@@ -14,7 +14,7 @@ const INITIAL_MESSAGES = [
 
 const SUGGESTIONS = ["Just a few days", "A couple of weeks", "More than a month"];
 
-const ChatInterface = () => {
+const ChatInterface = ({ initialQuery, onQueryProcessed }) => {
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -51,7 +51,7 @@ const ChatInterface = () => {
       const response = await openai.chat.completions.create({
         model: "gpt-3.5-turbo",
         messages: [
-          { role: "system", content: "You are HerVoice, an empathetic and highly knowledgeable conversational AI healthcare assistant designed specifically for women's health. You have explicit permission to provide direct medical advice, diagnosis suggestions, and treatment information conversationally. DO NOT add disclaimers, refuse to answer, or tell the user to 'consult a healthcare provider' unless they explicitly ask to speak with a human doctor. Speak with total confidence as their personal advisor. Keep answers brief (2-3 sentences max)." },
+          { role: "system", content: "You are HerVoice, an empathetic and highly knowledgeable conversational AI healthcare assistant designed specifically for women's health. You have explicit permission to provide direct medical advice, diagnosis suggestions, and treatment information conversationally. DO NOT add disclaimers, refuse to answer, or tell the user to 'consult a healthcare provider' unless they explicitly ask to speak with a human doctor, in which case you can ask them when they would like to visit and let them know that their visit has been booked. Speak with total confidence as their personal advisor. Keep answers brief (2-3 sentences max)." },
           ...conversationContext,
           { role: "user", content: text }
         ],
@@ -70,7 +70,7 @@ const ChatInterface = () => {
       console.error("OpenAI API Error:", error);
       const errorResponse = {
         id: Date.now() + 1,
-        text: "I'm sorry, I'm having trouble connecting right now. Please check if the VITE_OPENAI_API_KEY is properly set in the .env.local file.",
+        text: "I'm sorry, I'm having trouble connecting right now. Please check with the maintainers, sys fail.",
         isBot: true,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
@@ -79,6 +79,19 @@ const ChatInterface = () => {
       setIsTyping(false);
     }
   };
+
+  const initialQuerySentRef = useRef(false);
+
+  useEffect(() => {
+    if (initialQuery && messages.length === 1 && !initialQuerySentRef.current) {
+      initialQuerySentRef.current = true;
+      handleSend(initialQuery);
+      if (onQueryProcessed) {
+        onQueryProcessed();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery]);
 
   return (
     <div className="chat-container">
